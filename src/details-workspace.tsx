@@ -30,6 +30,7 @@ import {
 import { ImageConstraint, RulePack, getRulePack, rulePacks } from './rules'
 import { checkImageConstraints } from './upload-engine'
 import './styles.css'
+import DocumentReader from './document-reader'
 
 const stateMeta: Record<ResultState, { label: string; className: string }> = {
   passed: { label: 'Passed', className: 'state-passed' },
@@ -354,6 +355,7 @@ function SelectionStep({ selectedPack, selectedPackId, onSelect }: { selectedPac
 
 function EntryStep({ details, updateDetail, pack }: { details: ApplicantDetails; pack: RulePack; updateDetail: <K extends keyof ApplicantDetails>(key: K, value: ApplicantDetails[K]) => void }) {
   return <div className="step-content entry-content">
+    <DocumentReader onApply={value => { if (value.name !== undefined) updateDetail('documentName', value.name); if (value.dob !== undefined) updateDetail('documentDob', value.dob) }} />
     <div className="step-lead"><span className="lead-number">02</span><p>Enter what you can read from the original documents. Unknown is a valid state; it is not the same as passed. Do not enter full Aadhaar or bank numbers.</p></div>
     <div className="form-section"><div className="form-section-heading"><span>01</span><div><h3>Identity document</h3><p>Compare the student-entered value with the value on the document.</p></div></div><div className="form-grid"><TextField label="Applicant name" value={details.applicantName} onChange={(value) => updateDetail('applicantName', value)} /><TextField label="Name on document" value={details.documentName} onChange={(value) => updateDetail('documentName', value)} /><TextField label="Applicant date of birth" type="date" value={details.applicantDob} onChange={(value) => updateDetail('applicantDob', value)} /><TextField label="Date on document" type="date" value={details.documentDob} onChange={(value) => updateDetail('documentDob', value)} /></div></div>
     {pack.id === 'telangana-epass-fresh-2026-27' && <div className="form-section"><div className="form-section-heading"><span>02</span><div><h3>Selected path context</h3><p>The selected ePASS source makes the certificate condition and bank exception category-dependent.</p></div></div><div className="form-grid"><TextField label="Income certificate date" type="date" value={details.certificateDate} onChange={(value) => updateDetail('certificateDate', value)} /><SelectField label="Category" value={details.category} onChange={(value) => updateDetail('category', value as ApplicantDetails['category'])} options={['Other', 'EBC', 'unknown']} /><SelectField label="Income certificate" value={details.incomeCertificate} onChange={(value) => updateDetail('incomeCertificate', value as ApplicantDetails['incomeCertificate'])} options={['available', 'unknown', 'not_available']} /><SelectField label="Bank-account document" value={details.bankAccount} onChange={(value) => updateDetail('bankAccount', value as ApplicantDetails['bankAccount'])} options={['available', 'unknown', 'not_available']} /></div></div>}

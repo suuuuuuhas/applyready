@@ -10,3 +10,5 @@ ASTRA_DONE.md
 test-results/
 playwright-report/
 docs/screenshots/frames/
+public/ocr/
+test-results*/

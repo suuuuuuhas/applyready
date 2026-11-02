@@ -119,3 +119,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 @media print {
   .product-topbar, .product-nav, .upload-page { display: none; }
 }
+.document-reader { border: 1px solid var(--line); background: #edf2e5; padding: 20px; margin-bottom: 28px; font-size: 13px; line-height: 1.8; }
+.document-reader summary { font-weight: 700; cursor: pointer; }
+.document-reader p { margin: 12px 0; color: #5f6c52; }
+.document-reader .file-picker { display: inline-block; margin: 10px 0; }
+.ocr-original { display: grid; gap: 10px; margin: 12px 0; overflow-wrap: anywhere; }
+.ocr-original img { display: block; max-width: 100%; max-height: 300px; object-fit: contain; object-position: left; }
+.document-reader textarea { width: 100%; font: 13px ui-monospace, monospace; padding: 12px; border: 1px solid var(--line); resize: vertical; }
+.ocr-confirm { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; }
+.ocr-confirm input { margin-top: 7px; }

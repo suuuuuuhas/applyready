@@ -1,8 +1,8 @@
-import epass from './packs/telangana-epass-fresh-2026-27.json'
-import eapcet from './packs/tg-eapcet-images-2026.json'
-import neet from './packs/neet-ug-images-2026.json'
-import cuet from './packs/cuet-ug-images-2026.json'
-import recruitment from './packs/recruitment-image-unavailable.json'
+import epass from './packs/telangana-epass-fresh-2026-27.json' with { type: 'json' }
+import eapcet from './packs/tg-eapcet-images-2026.json' with { type: 'json' }
+import neet from './packs/neet-ug-images-2026.json' with { type: 'json' }
+import cuet from './packs/cuet-ug-images-2026.json' with { type: 'json' }
+import recruitment from './packs/recruitment-image-unavailable.json' with { type: 'json' }
 
 export type PackAvailability = 'verified-limited' | 'unverified' | 'unavailable'
 

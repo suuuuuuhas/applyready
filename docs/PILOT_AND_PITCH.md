@@ -52,4 +52,4 @@ Report sample size, collection dates, conditions and failures. Do not turn synth
 
 ## Not implemented by design
 
-OCR is deferred: extracting names/DOB from noisy documents requires a separate accuracy evaluation and user confirmation. There is no government login, automatic submission, fee entitlement decision, background image collection or live-photo replacement.
+Optional English printed-text OCR runs locally and requires separate confirmation of each name/DOB suggestion. Real-document accuracy remains unevaluated. There is no government login, automatic submission, fee entitlement decision, background image collection or live-photo replacement. The [ideal rehearsal](IDEAL_PILOT_REHEARSAL.md) is a fictional scenario, not customer evidence.

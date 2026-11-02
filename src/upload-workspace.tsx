@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { downloadBlob } from './image-tools'
 import { reviewOverdue, uploadPacks } from './rules'
-import type { RulePack, ImageConstraint } from './rules'
-import { batchCsv, correctUpload, feedbackUrl, inspectUpload, validateBatch } from './upload-engine'
+import { batchCsv, correctUpload, inspectUpload, validateBatch } from './upload-engine'
 import type { UploadRow } from './upload-engine'
+import RuleFeedback from './rule-feedback'
 
 const statusText: Record<UploadRow['status'], string> = { queued: 'Queued', checking: 'Working…', 'needs-fix': 'Correction needed', ready: 'File checks passed', review: 'Manual help needed', error: 'Cannot read file' }
-const reasons = ['Portal rejected a file that passed checks', 'Official requirements changed', 'Source link is broken', 'Other rule question']
 const bytes = (value: number) => `${(value / 1024).toFixed(1)} KB (${value.toLocaleString()} bytes)`
 
 function usePreview(blob?: Blob) {
@@ -152,12 +151,6 @@ export default function UploadWorkspace() {
     <section className="upload-notes"><div><p className="mini-label">WHAT WE CHECK</p><h3>A specific target, a measurable result.</h3><p>We decode the actual file, check its format and byte range, and recheck any corrected JPEG. Already-passing originals are kept unchanged. Batch mode uses the same target for every file.</p><p>Compression keeps the composition. If needed, automatic resizing reduces dimensions proportionally. Files below a minimum need a better original; we do not add padding to fake detail.</p></div><div><p className="mini-label">WHAT YOU STILL REVIEW</p><ul>{pack.manualChecks.map(check => <li key={check}>{check}</li>)}</ul><p className="unit-note">For file checks, 1 KB = 1,024 bytes. Exact byte counts are shown. Portal unit interpretation and content checks may differ.</p></div></section>
     <details className="pack-evidence"><summary>Rule sources, review dates & coverage</summary><p>{pack.name} · version {pack.version} · next review {pack.reviewAfter}</p>{pack.sources.map(record => <article key={record.id}><strong>{record.title}</strong><p>{record.section} · reviewed {record.reviewedOn}</p><p>{record.note}</p><a href={record.url} target="_blank" rel="noreferrer">Official source ↗</a></article>)}<ul>{pack.limitations.map(value => <li key={value}>{value}</li>)}</ul><p>These packs were checked against published documents, not tested by submitting applications to a live government portal.</p></details>
     <RuleFeedback key={`${pack.id}-${target.id}`} pack={pack} target={target} />
-    <footer className="site-footer"><span>APPLYREADY / FILE PREPARATION</span><span>Local processing · No database · No automatic submissions</span></footer>
+    <footer className="site-footer"><span>APPLYREADY / FILE PREPARATION</span><span>Local image processing · Optional rule reports · No automatic applications</span></footer>
   </main>
-}
-
-function RuleFeedback({ pack, target }: { pack: RulePack; target: ImageConstraint }) {
-  const [reason, setReason] = useState(reasons[0])
-  const [reviewed, setReviewed] = useState(false)
-  return <details className="rule-feedback"><summary>Rejected anyway? Report a rule problem.</summary><p>No report is sent automatically. The link below opens a public GitHub issue draft. Review it there before submitting; a GitHub account is required.</p><label className="field"><span>What happened?</span><select value={reason} onChange={event => { setReason(event.target.value); setReviewed(false) }}>{reasons.map(value => <option key={value}>{value}</option>)}</select></label><div className="feedback-preview"><strong>Draft contains only:</strong><p>Pack: {pack.id} · v{pack.version}<br />Cycle: {pack.cycle}<br />Rule: {target.id}<br />Category: {reason}<br />Review date and official source URL.</p></div><label className="feedback-consent"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} /><span>I reviewed this metadata and want to open a public GitHub draft. Images, filenames and student details are excluded.</span></label>{reviewed ? <a className="button button-secondary" href={feedbackUrl(pack, target, reason)} target="_blank" rel="noreferrer">Open issue draft on GitHub ↗</a> : <button className="button button-secondary" disabled>Review metadata to open draft</button>}</details>
 }

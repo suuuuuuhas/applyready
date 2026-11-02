@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+test-results
+test-results*
+playwright-report
+docs
+tests
+ASTRA_DONE.md
+ASTRA_STATUS.md
+public/ocr

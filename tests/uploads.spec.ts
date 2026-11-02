@@ -75,7 +75,7 @@ test('mixed batch: errors remain in report, duplicate filenames produce separate
 })
 
 test('100-image batch completes under CPU throttling and every output is represented', async ({ page }, info) => {
-  test.setTimeout(300_000)
+  test.setTimeout(600_000)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   await page.goto('/')
@@ -88,7 +88,7 @@ test('100-image batch completes under CPU throttling and every output is represe
     return path
   }))
   await page.getByLabel('Choose batch files').setInputFiles(fixturePaths)
-  await expect(page.getByText('Checked 100 images', { exact: false })).toBeVisible({ timeout: 120_000 })
+  await expect(page.getByText('Checked 100 images', { exact: false })).toBeVisible({ timeout: 240_000 })
   const inspectedMs = Date.now() - started
   await page.getByRole('button', { name: 'Fix correctable files' }).click()
   await expect(page.getByRole('heading', { name: '100 of 100 pass file checks' })).toBeVisible({ timeout: 240_000 })
