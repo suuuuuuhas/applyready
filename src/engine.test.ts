@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ApplicantDetails, initialDetails, parseIsoDate, runChecks } from './engine'
-import { ePassFreshPack, eapcetImagePack } from './rules'
+import { ePassFreshPack, eapcetImagePack, uploadPacks } from './rules'
 
 const details = (overrides: Partial<ApplicantDetails> = {}): ApplicantDetails => ({
   applicantName: 'Aarav Reddy',
@@ -69,6 +69,14 @@ test('verified EAPCET pack does not apply scholarship certificate and bank rules
   assert.equal(eapcetImagePack.imageConstraints.length, 2)
   assert.equal(eapcetImagePack.imageConstraints[0].maxBytes, 50 * 1024 - 1)
   assert.equal(eapcetImagePack.imageConstraints[1].maxBytes, 30 * 1024 - 1)
+})
+
+test('only the scholarship pack asks about income certificates and bank accounts', () => {
+  for (const pack of uploadPacks.filter(pack => pack.id !== ePassFreshPack.id)) {
+    const findings = runChecks(details({ certificateDate: '', incomeCertificate: 'unknown', bankAccount: 'unknown' }), pack)
+    assert.deepEqual(findings.map(finding => finding.id), ['name-match', 'dob-match'], pack.id)
+  }
+  assert.equal(runChecks(details(), ePassFreshPack).length, 5)
 })
 
 test('new sessions contain no prefilled identity details or available declarations', () => {
