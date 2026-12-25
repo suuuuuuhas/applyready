@@ -1,28 +1,7 @@
 import { test, expect } from '@playwright/test'
-import { deflateSync } from 'node:zlib'
 import fs from 'node:fs/promises'
 import JSZip from 'jszip'
-
-// Generate fixtures without personal images or network dependencies.
-function crc32(data: Buffer) {
-  let crc = 0xffffffff
-  for (const byte of data) { crc ^= byte; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0) }
-  return (crc ^ 0xffffffff) >>> 0
-}
-function chunk(type: string, data: Buffer) {
-  const length = Buffer.alloc(4); length.writeUInt32BE(data.length)
-  const body = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body))
-  return Buffer.concat([length, body, crc])
-}
-function png(width = 500, height = 350, noise = true) {
-  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header[8] = 8; header[9] = 2
-  const pixels = Buffer.alloc((width * 3 + 1) * height)
-  let seed = 47
-  for (let y = 0; y < height; y++) for (let x = 0; x < width * 3; x++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; pixels[y * (width * 3 + 1) + 1 + x] = noise ? (seed >>> 24) : 240 }
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', deflateSync(pixels)), chunk('IEND', Buffer.alloc(0))])
-}
-const noisePng = png()
-const input = (name = 'student-test.png', buffer = noisePng, mimeType = 'image/png') => ({ name, mimeType, buffer })
+import { input, png } from './fixtures'
 
 test('single image: failure → correction → verified JPEG download; no data requests', async ({ page }, info) => {
   const errors: string[] = []; const outside: string[] = []
@@ -72,34 +51,6 @@ test('mixed batch: errors remain in report, duplicate filenames produce separate
   const csv = await zip.file('report.csv')!.async('string')
   expect(csv).toContain('bad.jpg'); expect(csv).toContain('error'); expect(csv).toContain('telangana-epass-fresh-2026-27')
   expect(await zip.file('REVIEW-BEFORE-UPLOADING.txt')!.async('string')).toContain('not proof')
-})
-
-test('100-image batch completes under CPU throttling and every output is represented', async ({ page }, info) => {
-  test.setTimeout(600_000)
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Batch · up to 100' }).click()
-  const started = Date.now()
-  await fs.mkdir(info.outputPath('fixtures'), { recursive: true })
-  const fixturePaths = await Promise.all(Array.from({ length: 100 }, async (_, i) => {
-    const path = info.outputPath('fixtures', `fixture-${i}.png`)
-    await fs.writeFile(path, noisePng)
-    return path
-  }))
-  await page.getByLabel('Choose batch files').setInputFiles(fixturePaths)
-  await expect(page.getByText('Checked 100 images', { exact: false })).toBeVisible({ timeout: 240_000 })
-  const inspectedMs = Date.now() - started
-  await page.getByRole('button', { name: 'Fix correctable files' }).click()
-  await expect(page.getByRole('heading', { name: '100 of 100 pass file checks' })).toBeVisible({ timeout: 240_000 })
-  const correctedMs = Date.now() - started - inspectedMs
-  await expect(page.locator('.batch-table tbody tr')).toHaveCount(100)
-  const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Download ZIP/ }).click()
-  const zip = await JSZip.loadAsync(await fs.readFile((await (await download).path())!))
-  expect(Object.keys(zip.files).filter(name => name.endsWith('.jpg'))).toHaveLength(100)
-  await fs.writeFile(info.outputPath('benchmark.json'), JSON.stringify({ files: 100, fixture: '100 synthetic 500x350 seeded-noise PNGs, identical pixel content, distinct names', inputBytes: noisePng.length * 100, cpuThrottle: 4, inspectedMs, correctedMs, note: 'Synthetic CPU-throttled browser test, not a real low-end-PC or student pilot.' }, null, 2))
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
 })
 
 test('cancel and clear prevent late work restoring private data', async ({ page }) => {
