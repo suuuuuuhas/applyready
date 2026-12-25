@@ -391,7 +391,8 @@ export function runChecks(details: ApplicantDetails, pack: RulePack): Finding[] 
     })]
   }
 
-  if (pack.id === 'tg-eapcet-images-2026') {
+  // Income certificate and bank rules come from the ePASS scholarship, not from exam applications.
+  if (pack.id !== 'telangana-epass-fresh-2026-27') {
     return [compareNameFinding(details, pack), compareDobFinding(details, pack)]
   }
 
