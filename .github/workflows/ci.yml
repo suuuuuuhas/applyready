@@ -1,13 +1,28 @@
 name: Verify ApplyReady
 on:
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The 100-image test is throttled and needs the CPU to itself, so it gets its own runner.
+        # The second entry runs everything else, including any test added later.
+        include:
+          - name: 100-image batch
+            tests: --grep "100-image batch"
+          - name: everything else
+            tests: --grep-invert "100-image batch"
+    name: verify (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,11 +32,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # The runner image already has Chrome, so there is no browser to download.
+      - run: npm run test:e2e -- ${{ matrix.tests }}
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-results
-          path: test-results/
+          name: browser-results (${{ matrix.name }})
+          path: |
+            test-results/
+            !test-results/**/fixtures/**
           retention-days: 7
