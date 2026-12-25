@@ -147,8 +147,18 @@ export async function processImageFile(file: File, options: ImageProcessOptions)
         smallest = blob
         smallestQuality = quality
       }
-      if (blob.size > maxBytes) high = quality
-      else {
+      if (blob.size > maxBytes) {
+        high = quality
+        if (attempt === 0) {
+          // If the lowest quality is still too big, no quality fits. Stop so the caller can shrink the image.
+          const lowest = await canvasToBlob(rendered.canvas, floor)
+          if (lowest.size < smallest.size) {
+            smallest = lowest
+            smallestQuality = floor
+          }
+          if (lowest.size > maxBytes) break
+        }
+      } else {
         best = blob
         bestQuality = quality
         low = quality
